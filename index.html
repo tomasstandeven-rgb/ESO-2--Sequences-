@@ -1,0 +1,1659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Sequences</title>
+
+  <style>
+    /* ============================================================
+      THEME TOKENS
+    ============================================================ */
+    :root {
+      --top-bar-bg: #34495e;
+      --bottom-bar-bg: #2c3e50;
+      --page-bg: #f7f4e9;
+
+      --card-bg: #ffffff;
+      --card-border: #1f7ed0;
+
+      --text-main: #1f2933;
+      --text-muted: #ecf0f1;
+
+      --pill-blue: #3498db;
+      --pill-green: #27ae60;
+      --pill-red: #e74c3c;
+      --pill-purple: #8e44ad;
+      --pill-yellow: #f1c40f;
+      --pill-orange: #e67e22;
+
+      --toolbar-icon-bg: #f1c40f;
+      --toolbar-icon-border: #e0a708;
+
+      --shadow-soft: 0 6px 18px rgba(0, 0, 0, 0.12);
+      --radius-card: 18px;
+      --radius-pill: 999px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--page-bg);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ============================================================
+      TOP BAR
+    ============================================================ */
+    .top-bar {
+      background: var(--top-bar-bg);
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 24px;
+      font-size: 14px;
+    }
+    .top-left { display: flex; flex-direction: column; gap: 6px; }
+    .meta-row { display: flex; align-items: baseline; gap: 6px; }
+    .meta-label { font-weight: 600; opacity: 0.9; }
+    .meta-value {
+      border-bottom: 2px solid rgba(236, 240, 241, 0.7);
+      padding-bottom: 2px;
+      font-weight: 500;
+    }
+    .top-right { display: flex; align-items: center; gap: 18px; font-weight: 500; }
+    .page-info { white-space: nowrap; }
+
+    .slide-select-wrapper { position: relative; }
+    .slide-select {
+      padding: 6px 28px 6px 10px;
+      border-radius: 6px;
+      border: none;
+      font-size: 13px;
+      font-weight: 500;
+      outline: none;
+      background: #ffffff;
+      color: #333;
+      appearance: none;
+    }
+    .slide-select-wrapper::after {
+      content: "▾";
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 10px;
+      pointer-events: none;
+      color: #555;
+    }
+
+    /* ============================================================
+      MAIN CONTENT AREA
+    ============================================================ */
+    .content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      align-items: center;
+      padding: 40px 24px 40px;
+      gap: 18px;
+      position: relative;
+    }
+
+    /* ============================================================
+      CARD COMPONENT
+    ============================================================ */
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius-card);
+      border: 3px solid var(--card-border);
+      box-shadow: var(--shadow-soft);
+      max-width: 900px;
+      width: 100%;
+      padding: 26px 34px 30px;
+    }
+
+    .card h1 {
+      font-size: 30px;
+      margin-bottom: 12px;
+      font-weight: 800;
+      color: #2c3e50;
+    }
+
+    .card p { font-size: 18px; line-height: 1.6; }
+    .example-card p { font-size: 16px; line-height: 1.55; }
+
+    .bullets {
+      margin-top: 8px;
+      padding-left: 18px;
+      font-size: 18px;
+      line-height: 1.6;
+    }
+    .bullets li { margin: 6px 0; }
+
+    /* ============================================================
+      CORE KNOWLEDGE LAYOUT
+    ============================================================ */
+    .core-knowledge-container {
+      max-width: 1100px;
+      width: 100%;
+    }
+
+    .core-left {
+      background: var(--card-bg);
+      border-radius: var(--radius-card);
+      border: 3px solid var(--card-border);
+      box-shadow: var(--shadow-soft);
+      padding: 26px 34px 30px;
+    }
+
+    .core-left h1 {
+      font-size: 28px;
+      margin-bottom: 12px;
+      font-weight: 800;
+      color: #2c3e50;
+    }
+
+    .purple-boxes-container {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 20px;
+      margin-top: 18px;
+    }
+
+    .purple-box {
+      background: var(--card-bg);
+      border-radius: var(--radius-card);
+      border: 3px solid #9b59b6;
+      box-shadow: var(--shadow-soft);
+      padding: 20px 28px;
+    }
+
+    .purple-box h2 {
+      font-size: 22px;
+      font-weight: 800;
+      color: #2c3e50;
+      margin-bottom: 10px;
+    }
+
+    .purple-box .question-content {
+      font-family: "Times New Roman", Times, serif;
+      font-size: 28px;
+      line-height: 1.6;
+    }
+
+    .purple-box .worked-solution {
+      font-family: "Times New Roman", Times, serif;
+      font-size: 28px;
+      line-height: 1.8;
+    }
+
+    .green-box {
+      background: var(--card-bg);
+      border-radius: var(--radius-card);
+      border: 3px solid #27ae60;
+      box-shadow: var(--shadow-soft);
+      padding: 20px 28px;
+    }
+
+    .green-box h2 {
+      font-size: 22px;
+      font-weight: 800;
+      color: #2c3e50;
+      margin-bottom: 10px;
+    }
+
+    .green-box .worked-solution {
+      font-family: "Times New Roman", Times, serif;
+      font-size: 28px;
+      line-height: 1.8;
+    }
+
+    /* ============================================================
+      RULE BOX (for term-by-term rules)
+    ============================================================ */
+    .rule-box {
+      border: 4px solid #2c3e50;
+      border-radius: 12px;
+      padding: 20px 30px;
+      background: #ffffff;
+      margin: 20px 0;
+      text-align: center;
+    }
+
+    .rule-box .rule-line {
+      font-size: 38px;
+      font-weight: 700;
+      color: #3498db;
+      margin: 8px 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    .rule-box .rule-then {
+      font-size: 32px;
+      font-weight: 600;
+      color: #2c3e50;
+      margin: 8px 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    /* ============================================================
+      MATH TYPOGRAPHY
+    ============================================================ */
+    .math { font-size: 52px; line-height: 1.25; }
+    .math i { font-style: italic; }
+    .math sup { font-size: 60%; vertical-align: super; }
+
+    .sequence-line {
+      font-family: "Times New Roman", Times, serif;
+      font-size: 36px;
+      margin: 16px 0;
+      line-height: 1.8;
+    }
+
+    /* ============================================================
+      TWO COLUMN TEACHER EXAMPLES
+    ============================================================ */
+    .teacher-examples-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      max-width: 1100px;
+      width: 100%;
+      margin-top: 18px;
+    }
+
+    .teacher-example-col {
+      background: var(--card-bg);
+      border-radius: var(--radius-card);
+      border: 3px solid var(--card-border);
+      box-shadow: var(--shadow-soft);
+      padding: 20px 28px;
+    }
+
+    .teacher-example-col h2 {
+      font-size: 22px;
+      font-weight: 800;
+      color: #2c3e50;
+      margin-bottom: 12px;
+    }
+
+    /* ============================================================
+      QUESTION LABELS
+    ============================================================ */
+    .q-label {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 22px;
+      font-weight: 800;
+      color: #2c3e50;
+      width: 44px;
+      text-align: right;
+      flex: 0 0 auto;
+    }
+
+    /* ============================================================
+      MINI-WHITEBOARD (2x2 GRID)
+    ============================================================ */
+    .questions-grid {
+      max-width: 900px;
+      width: 100%;
+      padding: 0 34px;
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      column-gap: 120px;
+      row-gap: 160px;
+      justify-items: start;
+    }
+
+    .q-block {
+      font-family: "Times New Roman", Times, serif;
+      font-size: 52px;
+      line-height: 1.25;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .q-content {
+      font-size: 38px;
+      line-height: 1.6;
+    }
+    .q-content .rule-box {
+      margin: 14px 0 0;
+      padding: 14px 18px;
+    }
+    .q-content .rule-line { font-size: 28px; }
+    .q-content .rule-then { font-size: 22px; }
+
+    /* ============================================================
+      FINAL REVIEW SLIDE
+    ============================================================ */
+    .review-slide {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      margin-top: 6px;
+    }
+
+    .review-title {
+      border: 3px solid #f59e0b;
+      background: #fff7ed;
+      color: #c2410c;
+      font-size: 26px;
+      font-weight: 900;
+      padding: 14px 18px;
+      border-radius: 12px;
+      box-shadow: var(--shadow-soft);
+      width: 100%;
+      max-width: 900px;
+    }
+
+    .review-box {
+      border: 3px solid #3b82f6;
+      background: #ffffff;
+      padding: 16px 18px;
+      border-radius: 12px;
+      font-size: 18px;
+      line-height: 1.5;
+      box-shadow: var(--shadow-soft);
+      width: 100%;
+      max-width: 900px;
+    }
+
+    .review-box strong { font-weight: 900; }
+
+    .review-example {
+      margin-top: 8px;
+      text-align: center;
+      font-family: "Times New Roman", Times, serif;
+      font-size: 28px;
+      font-weight: 700;
+    }
+
+    .apply-task {
+      border: 3px solid #16a34a;
+      background: #ecfdf5;
+      padding: 20px 18px;
+      border-radius: 14px;
+      box-shadow: var(--shadow-soft);
+      width: 100%;
+      max-width: 900px;
+      text-align: center;
+    }
+    .apply-task h2 {
+      color: #166534;
+      font-size: 32px;
+      margin-bottom: 8px;
+      font-weight: 900;
+    }
+    .apply-task p {
+      font-size: 20px;
+      color: #14532d;
+      font-weight: 700;
+    }
+
+    /* ============================================================
+      TIMER WIDGET
+    ============================================================ */
+    .timer-widget {
+      position: absolute;
+      left: 24px;
+      top: 110px;
+      width: 260px;
+      background: #111;
+      color: #fff;
+      border-radius: 14px;
+      padding: 18px 16px 16px;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.18);
+      border: 3px solid #0ea5e9;
+      user-select: none;
+      z-index: 5;
+      cursor: grab;
+    }
+    .timer-widget:active { cursor: grabbing; }
+
+    .timer-display {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 48px;
+      letter-spacing: 2px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .timer-controls {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+    .timer-btn {
+      background: #2d9cdb;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+    }
+    .timer-btn:active { transform: translateY(1px); }
+    .timer-inputs {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-weight: 700;
+    }
+    .timer-inputs label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+    }
+    .timer-inputs input {
+      width: 56px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 2px solid rgba(255,255,255,0.25);
+      outline: none;
+      font-weight: 800;
+      text-align: center;
+      background: #fff;
+      color: #111;
+    }
+
+    /* ============================================================
+      DRAWING CANVAS OVERLAY
+    ============================================================ */
+    #drawCanvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    /* ============================================================
+      BOTTOM TOOLBAR
+    ============================================================ */
+    .toolbar {
+      background: var(--bottom-bar-bg);
+      color: var(--text-muted);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      flex-wrap: wrap;
+    }
+    .toolbar-left, .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tool-button, .pill-button {
+      border: none;
+      outline: none;
+      cursor: pointer;
+      font: inherit;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+
+    .pen-circle {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
+      transition: transform 0.1s;
+      border: 3px solid transparent;
+    }
+
+    .pen-circle:hover { transform: translateY(-2px); }
+    .pen-circle:active { transform: translateY(0); }
+
+    .pen-circle.active {
+      border: 3px solid #ffffff;
+      box-shadow: 0 0 0 2px #f1c40f, 0 3px 8px rgba(0,0,0,0.3);
+    }
+
+    #blackPenBtn { background: #1a1a1a; }
+    #greenPenBtn { background: #27ae60; }
+    #redPenBtn { background: #e74c3c; }
+    #highlighterBtn { background: #ffeb3b; }
+    #eraserBtn { background: #ecf0f1; }
+
+    .tool-button {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: #1f4b6f;
+      color: #ecf0f1;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+    .tool-button.square-active {
+      width: 40px;
+      border-radius: 12px;
+      background: var(--toolbar-icon-bg);
+      color: #2c3e50;
+      border: 2px solid var(--toolbar-icon-border);
+      font-size: 18px;
+    }
+    .tool-button.disabled { opacity: 0.4; cursor: default; pointer-events: none; }
+
+    .pill-button {
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      font-weight: 700;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+    .pill-blue { background: var(--pill-blue); color: #ecf0f1; }
+    .pill-red { background: var(--pill-red); color: #ffffff; }
+    .toolbar-spacer { flex: 1; }
+
+    .hidden { display: none; }
+
+    /* ============================================================
+      RESPONSIVE BEHAVIOR
+    ============================================================ */
+    @media (max-width: 1100px) {
+      .teacher-examples-container { grid-template-columns: 1fr; }
+      .purple-boxes-container { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 900px) {
+      .timer-widget {
+        position: static;
+        width: 100%;
+        max-width: 360px;
+        margin-bottom: 14px;
+        cursor: default;
+      }
+      .questions-grid {
+        grid-template-columns: 1fr;
+        row-gap: 70px;
+        column-gap: 0;
+      }
+      .math, .q-block { font-size: 42px; }
+    }
+  </style>
+
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [['\\(','\\)'], ['$', '$']] }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+
+<body>
+  <header class="top-bar">
+    <div class="top-left">
+      <div class="meta-row">
+        <span class="meta-label">Date:</span>
+        <span class="meta-value" id="currentDate"></span>
+      </div>
+      <div class="meta-row">
+        <span class="meta-label">Title:</span>
+        <span class="meta-value">Sequences</span>
+      </div>
+    </div>
+
+    <div class="top-right">
+      <span class="page-info" id="pageInfo">Slide 1 of 17</span>
+      <div class="slide-select-wrapper">
+        <select class="slide-select" id="slideSelect"></select>
+      </div>
+    </div>
+  </header>
+
+  <main class="content">
+    <div id="timerWidget" class="timer-widget hidden">
+      <div id="timerDisplay" class="timer-display">01:00</div>
+      <div class="timer-controls">
+        <button id="timerStart" class="timer-btn">Start</button>
+        <button id="timerPause" class="timer-btn">Pause</button>
+        <button id="timerReset" class="timer-btn">Reset</button>
+      </div>
+      <div class="timer-inputs">
+        <label>Min: <input id="timerMin" type="number" min="0" max="999" value="1"></label>
+        <label>Sec: <input id="timerSec" type="number" min="0" max="59" value="0"></label>
+      </div>
+    </div>
+
+    <div id="slideMount" style="width:100%; display:flex; flex-direction:column; align-items:center; gap:18px;"></div>
+
+    <canvas id="drawCanvas"></canvas>
+  </main>
+
+  <footer class="toolbar">
+    <div class="toolbar-left">
+      <button id="fullscreenBtn" class="tool-button square-active">⤢</button>
+      <button id="prevBtn" class="tool-button disabled">←</button>
+      <button id="nextBtn" class="tool-button">→</button>
+
+      <button id="blackPenBtn" class="pen-circle" title="Black Pen">✏️</button>
+      <button id="greenPenBtn" class="pen-circle" title="Green Pen">✏️</button>
+      <button id="redPenBtn" class="pen-circle" title="Red Pen">✏️</button>
+      <button id="highlighterBtn" class="pen-circle" title="Yellow Highlighter">🖍</button>
+      <button id="eraserBtn" class="pen-circle" title="Eraser">⚪</button>
+
+      <button id="penSizeBtn" class="pill-button pill-blue">Pen size: Medium ▾</button>
+      <button id="eraserSizeBtn" class="pill-button pill-blue">Eraser size: Medium ▾</button>
+      <button id="clearBtn" class="pill-button pill-red">Clear</button>
+    </div>
+
+    <div class="toolbar-spacer"></div>
+
+    <div class="toolbar-right"></div>
+  </footer>
+
+  <script>
+    /* ============================================================
+      SET CURRENT DATE
+    ============================================================ */
+    function setCurrentDate() {
+      const now = new Date();
+      const day = String(now.getDate()).padStart(2, '0');
+      const month = String(now.getMonth() + 1).padStart(2, '0');
+      const year = now.getFullYear();
+      document.getElementById('currentDate').textContent = `${day}/${month}/${year}`;
+    }
+    setCurrentDate();
+
+    /* ============================================================
+      DOM HOOKS
+    ============================================================ */
+    const slideMount = document.getElementById('slideMount');
+    const slideSelect = document.getElementById('slideSelect');
+    const pageInfo = document.getElementById('pageInfo');
+
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+
+    const timerWidget = document.getElementById('timerWidget');
+    const timerDisplay = document.getElementById('timerDisplay');
+    const timerStartBtn = document.getElementById('timerStart');
+    const timerPauseBtn = document.getElementById('timerPause');
+    const timerResetBtn = document.getElementById('timerReset');
+    const timerMinInput = document.getElementById('timerMin');
+    const timerSecInput = document.getElementById('timerSec');
+
+    /* ============================================================
+      SLIDE TYPE LAYOUT HELPERS
+    ============================================================ */
+    function renderCoreKnowledge(title, bulletPoints, questionContent, solutionContent) {
+      return `
+        <section class="core-knowledge-container">
+          <div class="core-left">
+            <h1>${title}</h1>
+            <ul class="bullets">
+              ${bulletPoints.map(bullet => `<li>${bullet}</li>`).join('')}
+            </ul>
+          </div>
+
+          <div class="purple-boxes-container">
+            <div class="purple-box">
+              <h2>Question</h2>
+              <div class="question-content">
+                ${questionContent}
+              </div>
+            </div>
+
+            <div class="green-box">
+              <h2>Worked Example</h2>
+              <div class="worked-solution">
+                ${solutionContent}
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderTwoColumnExamples(exampleA, exampleB) {
+      return `
+        <div class="teacher-examples-container">
+          <div class="teacher-example-col">
+            <h2>${exampleA.title}</h2>
+            ${exampleA.content}
+          </div>
+          <div class="teacher-example-col">
+            <h2>${exampleB.title}</h2>
+            ${exampleB.content}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMiniWhiteboard(items) {
+      return `
+        <section class="questions-grid">
+          ${items.map(item => `
+            <div class="q-block">
+              <span class="q-label">${item.label}</span>
+              <div class="q-content">${item.text}</div>
+            </div>
+          `).join('')}
+        </section>
+      `;
+    }
+
+    function renderRuleBox(line1, line2) {
+      return `
+        <div class="rule-box">
+          <div class="rule-line">${line1}</div>
+          ${line2 ? `<div class="rule-then">then</div><div class="rule-line">${line2}</div>` : ''}
+        </div>
+      `;
+    }
+
+    /* ============================================================
+      SLIDE DECK DATA
+    ============================================================ */
+    const slides = [
+      // Slide 1: Core Knowledge - What is a Sequence?
+      {
+        timer: null,
+        render: () => renderCoreKnowledge(
+          'Core Knowledge: What is a Sequence?',
+          [
+            'A sequence is a list of numbers in order.',
+            'Each number is called a term.',
+            'A rule tells us how to get from one term to the next.'
+          ],
+          `The first term of a sequence is −5.<br><br>
+          The term-by-term rule is:<br>
+          ${renderRuleBox('Multiply by 4', 'Subtract 3')}<br>
+          Write the first four terms.`,
+          `<div class="sequence-line"><strong>−5, −23, −95, −383, …</strong></div>`
+        )
+      },
+
+      // Slide 2: Examples - Generating sequences
+      {
+        timer: null,
+        render: () => `
+          <section class="card example-card">
+            <h1>Examples</h1>
+            <p>Generate the first three terms using the given term-by-term rule.</p>
+          </section>
+
+          ${renderTwoColumnExamples(
+            {
+              title: 'Example a)',
+              content: `<div style="text-align: center; margin-top: 20px;">
+                <div class="sequence-line">First term = 4</div>
+                ${renderRuleBox('Add 3')}
+              </div>`
+            },
+            {
+              title: 'Example b)',
+              content: `<div style="text-align: center; margin-top: 20px;">
+                <div class="sequence-line">First term = 2</div>
+                ${renderRuleBox('Multiply by 5')}
+              </div>`
+            }
+          )}
+        `
+      },
+
+      // Slide 3: Mini Whiteboards 1
+      {
+        timer: { min: 1, sec: 0 },
+        render: () => `
+          <section class="card example-card">
+            <h1>Mini Whiteboards</h1>
+            <p><strong>Write the first three terms of each sequence.</strong></p>
+          </section>
+
+          ${renderMiniWhiteboard([
+            { label: 'a)', text: `First term = 6<br>${renderRuleBox('Subtract 2')}` },
+            { label: 'b)', text: `First term = −3<br>${renderRuleBox('Add 5')}` }
+          ])}
+        `
+      },
+
+      // Slide 4: Mini Whiteboards 2
+      {
+        timer: { min: 1, sec: 0 },
+        render: () => `
+          <section class="card example-card">
+            <h1>Mini Whiteboards</h1>
+            <p><strong>Write the first three terms of each sequence.</strong></p>
+          </section>
+
+          ${renderMiniWhiteboard([
+            { label: 'a)', text: `First term = 3<br>${renderRuleBox('Multiply by 4')}` },
+            { label: 'b)', text: `First term = 10<br>${renderRuleBox('Multiply by 2', 'Subtract 1')}` }
+          ])}
+        `
+      },
+
+      // Slide 5: Core Knowledge - Finding the Term-by-Term Rule
+      {
+        timer: null,
+        render: () => renderCoreKnowledge(
+          'Core Knowledge: Finding the Term-by-Term Rule',
+          [
+            'Look at how the terms change.',
+            'Decide if you are adding, subtracting, or multiplying.',
+            'The same rule is used each time.'
+          ],
+          `<div class="sequence-line">The sequence is:</div>
+          <div class="sequence-line">20, 77, 305</div><br>
+          Find the term-by-term rule.`,
+          `${renderRuleBox('Multiply by 4', 'Subtract 3')}`
+        )
+      },
+
+      // Slide 6: Examples - Finding the rule
+      {
+        timer: null,
+        render: () => `
+          <section class="card example-card">
+            <h1>Examples</h1>
+            <p>Describe the term-by-term rule for each sequence.</p>
+          </section>
+
+          ${renderTwoColumnExamples(
+            {
+              title: 'Example a)',
+              content: `<div style="text-align: center; margin-top: 40px;">
+                <div class="sequence-line">5, 8, 11, 14</div>
+              </div>`
+            },
+            {
+              title: 'Example b)',
+              content: `<div style="text-align: center; margin-top: 40px;">
+                <div class="sequence-line">4, 17, 69</div>
+              </div>`
+            }
+          )}
+        `
+      },
+
+      // Slide 7: Mini Whiteboards 3
+      {
+        timer: { min: 1, sec: 0 },
+        render: () => `
+          <section class="card example-card">
+            <h1>Mini Whiteboards</h1>
+            <p><strong>Write the term-by-term rule.</strong></p>
+          </section>
+
+          ${renderMiniWhiteboard([
+            { label: 'a)', text: '2, 6, 18, 54' },
+            { label: 'b)', text: '9, 7, 5, 3' }
+          ])}
+        `
+      },
+
+      // Slide 8: Mini Whiteboards 4
+      {
+        timer: { min: 1, sec: 0 },
+        render: () => `
+          <section class="card example-card">
+            <h1>Mini Whiteboards</h1>
+            <p><strong>Write the term-by-term rule.</strong></p>
+          </section>
+
+          ${renderMiniWhiteboard([
+            { label: 'a)', text: '1, 6, 21, 66' },
+            { label: 'b)', text: '−2, 1, 4, 7' }
+          ])}
+        `
+      },
+
+      // Slide 9: Core Knowledge - Finding the nth Term (unchanged)
+      {
+        timer: null,
+        render: () => renderCoreKnowledge(
+          'Core Knowledge: Finding the nth Term',
+          [
+            'The nth term gives the value of any term in the sequence.',
+            '\\(n\\) shows the position of the term.',
+            'The nth term is written using \\(n\\).'
+          ],
+          `<div class="sequence-line">Find the nth term of the sequence:</div>
+          <div class="sequence-line">3, 7, 11, 15</div>`,
+          `<div class="sequence-line">The sequence increases by 4 each time.</div><br>
+          <div class="sequence-line">Start with \\(4n\\).</div><br>
+          <div class="sequence-line">Adjust to match the first term.</div><br>
+          <div class="sequence-line"><strong>nth term = \\(4n - 1\\)</strong></div>`
+        )
+      },
+
+      /* ============================================================
+        ✅ NEW AFTER SLIDE 9: Examples + 2 Mini Whiteboards (nth term)
+      ============================================================ */
+
+      // NEW Slide 10: Examples - Finding the nth term
+      {
+        timer: null,
+        render: () => `
+          <section class="card example-card">
+            <h1>Examples</h1>
+            <p>Find the nth term for each sequence.</p>
+          </section>
+
+          ${renderTwoColumnExamples(
+            {
+              title: 'Example a)',
+              content: `<div style="text-align: center; margin-top: 40px;">
+                <div class="sequence-line">6, 10, 14, 18</div>
+              </div>`
+            },
+            {
+              title: 'Example b)',
+              content: `<div style="text-align: center; margin-top: 40px;">
+                <div class="sequence-line">11, 8, 5, 2</div>
+              </div>`
+            }
+          )}
+        `
+      },
+
+      // NEW Slide 11: Mini Whiteboards - nth term 1
+      {
+        timer: { min: 1, sec: 0 },
+        render: () => `
+          <section class="card example-card">
+            <h1>Mini Whiteboards</h1>
+            <p><strong>Find the nth term for each sequence.</strong></p>
+          </section>
+
+          ${renderMiniWhiteboard([
+            { label: 'a)', text: '4, 9, 14, 19' },
+            { label: 'b)', text: '20, 15, 10, 5' }
+          ])}
+        `
+      },
+
+      // NEW Slide 12: Mini Whiteboards - nth term 2
+      {
+        timer: { min: 1, sec: 0 },
+        render: () => `
+          <section class="card example-card">
+            <h1>Mini Whiteboards</h1>
+            <p><strong>Find the nth term for each sequence.</strong></p>
+          </section>
+
+          ${renderMiniWhiteboard([
+            { label: 'a)', text: '7, 12, 17, 22' },
+            { label: 'b)', text: '3, −1, −5, −9' }
+          ])}
+        `
+      },
+
+      /* ============================================================
+        (These are your original Slide 10 & 11, but shifted down)
+      ============================================================ */
+
+      // Slide 13: Core Knowledge - Linear Sequences (unchanged)
+      {
+        timer: null,
+        render: () => `
+          <section class="core-knowledge-container">
+            <div class="core-left">
+              <h1>Core Knowledge: Linear Sequences</h1>
+              <ul class="bullets">
+                <li>A linear sequence increases or decreases by the same number each time.</li>
+                <li>The difference between terms is constant.</li>
+              </ul>
+            </div>
+
+            <div class="purple-boxes-container">
+              <div class="purple-box">
+                <h2>Example: Linear Sequence</h2>
+                <div class="worked-solution" style="font-size: 24px;">
+                  <div class="sequence-line" style="font-size: 28px;">Is the sequence linear?</div>
+                  <div class="sequence-line" style="font-size: 28px;">5, 9, 13, 17</div><br>
+                  <div class="sequence-line" style="font-size: 26px;">9 − 5 = 4</div>
+                  <div class="sequence-line" style="font-size: 26px;">13 − 9 = 4</div>
+                  <div class="sequence-line" style="font-size: 26px;">17 − 13 = 4</div><br>
+                  <div class="sequence-line" style="font-size: 26px;">Same difference each time</div>
+                  <div class="sequence-line" style="font-size: 26px;"><strong>→ linear sequence</strong></div>
+                </div>
+              </div>
+
+              <div class="purple-box">
+                <h2>Counter Example</h2>
+                <div class="worked-solution" style="font-size: 24px;">
+                  <div class="sequence-line" style="font-size: 28px;">Is the sequence linear?</div>
+                  <div class="sequence-line" style="font-size: 28px;">2, 4, 8, 16</div><br>
+                  <div class="sequence-line" style="font-size: 26px;">4 − 2 = 2</div>
+                  <div class="sequence-line" style="font-size: 26px;">8 − 4 = 4</div>
+                  <div class="sequence-line" style="font-size: 26px;">16 − 8 = 8</div><br>
+                  <div class="sequence-line" style="font-size: 26px;">Difference changes</div>
+                  <div class="sequence-line" style="font-size: 26px;"><strong>→ not linear</strong></div>
+                </div>
+              </div>
+            </div>
+          </section>
+        `
+      },
+
+      // Slide 14: Examples - Identifying linear sequences (this was your old Slide 11)
+      {
+        timer: null,
+        render: () => `
+          <section class="card example-card">
+            <h1>Examples</h1>
+            <p>Determine whether each sequence is linear. Explain your reasoning.</p>
+          </section>
+
+          ${renderTwoColumnExamples(
+            {
+              title: 'Example a)',
+              content: `<div style="text-align: center; margin-top: 40px;">
+                <div class="sequence-line">3, 7, 11, 15, 19</div>
+              </div>`
+            },
+            {
+              title: 'Example b)',
+              content: `<div style="text-align: center; margin-top: 40px;">
+                <div class="sequence-line">1, 3, 9, 27, 81</div>
+              </div>`
+            }
+          )}
+        `
+      },
+
+      /* ============================================================
+        ✅ NEW AFTER CURRENT EXAMPLES (Linear): 2 Mini Whiteboards
+      ============================================================ */
+
+      // NEW Slide 15: Mini Whiteboards - linear 1
+      {
+        timer: { min: 1, sec: 0 },
+        render: () => `
+          <section class="card example-card">
+            <h1>Mini Whiteboards</h1>
+            <p><strong>Is each sequence linear? Explain briefly.</strong></p>
+          </section>
+
+          ${renderMiniWhiteboard([
+            { label: 'a)', text: '4, 9, 14, 19, 24' },
+            { label: 'b)', text: '2, 6, 18, 54, 162' }
+          ])}
+        `
+      },
+
+      // NEW Slide 16: Mini Whiteboards - linear 2
+      {
+        timer: { min: 1, sec: 0 },
+        render: () => `
+          <section class="card example-card">
+            <h1>Mini Whiteboards</h1>
+            <p><strong>Is each sequence linear? Explain briefly.</strong></p>
+          </section>
+
+          ${renderMiniWhiteboard([
+            { label: 'a)', text: '10, 5, 0, −5, −10' },
+            { label: 'b)', text: '1, 4, 9, 16, 25' }
+          ])}
+        `
+      },
+
+// Slide 17: Final Review (UPDATED AGAIN)
+{
+  timer: null,
+  render: () => `
+    <section class="review-slide">
+      <div class="review-title">📝 Core Knowledge Review</div>
+
+      <div class="review-box">
+        <strong>What is a sequence?</strong><br>
+        A sequence is a list of numbers in order.<br>
+        Each number is called a <strong>term</strong>.<br>
+        <div class="review-example">Example: 3, 7, 11, 15, …</div>
+      </div>
+
+      <div class="review-box">
+        <strong>Term-by-term rule</strong><br>
+        The term-by-term rule tells you how to get from one term to the next.<br>
+        For the sequence <strong>3, 7, 11, 15, 19</strong>: the term-by-term rule is <strong>Add 4</strong>.
+        <div style="margin-top: 12px; display:flex; justify-content:center;">
+          <div style="width:100%; max-width: 780px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap: 10px; font-family:'Times New Roman', Times, serif; font-size: 30px; font-weight: 700;">
+              <span>3</span>
+              <span style="flex:1; text-align:center;">
+                <span style="font-size: 30px;">⟶</span><br>
+                <span style="font-size: 20px; font-weight: 800; color:#16a34a;">+4</span>
+              </span>
+              <span>7</span>
+              <span style="flex:1; text-align:center;">
+                <span style="font-size: 30px;">⟶</span><br>
+                <span style="font-size: 20px; font-weight: 800; color:#16a34a;">+4</span>
+              </span>
+              <span>11</span>
+              <span style="flex:1; text-align:center;">
+                <span style="font-size: 30px;">⟶</span><br>
+                <span style="font-size: 20px; font-weight: 800; color:#16a34a;">+4</span>
+              </span>
+              <span>15</span>
+              <span style="flex:1; text-align:center;">
+                <span style="font-size: 30px;">⟶</span><br>
+                <span style="font-size: 20px; font-weight: 800; color:#16a34a;">+4</span>
+              </span>
+              <span>19</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="review-box">
+        <strong>Getting the nth term (term-by-term rule → formula)</strong><br>
+        Use the same sequence <strong>3, 7, 11, 15</strong> (rule: add 4).
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px;">
+          <div style="border:2px solid #dbeafe; border-radius:10px; padding:12px;">
+            <div style="font-weight:900; margin-bottom:8px;">Method 1: Think “\\(4n\\) then adjust”</div>
+            <div style="font-family:'Times New Roman', Times, serif; font-size: 22px; line-height: 1.6;">
+              Step is 4, so start with \\(4n\\).<br>
+              When \\(n=1\\), \\(4n = 4\\) but the first term is 3.<br>
+              So subtract 1:<br>
+              <strong>nth term = \\(4n - 1\\)</strong>
+            </div>
+          </div>
+
+          <div style="border:2px solid #dbeafe; border-radius:10px; padding:12px;">
+            <div style="font-weight:900; margin-bottom:8px;">Method 2: \\(\\text{first term} + \\text{step}(n-1)\\)</div>
+            <div style="font-family:'Times New Roman', Times, serif; font-size: 22px; line-height: 1.6;">
+              First term is 3, step is 4:<br>
+              \\(3 + 4(n-1)\\)<br>
+              Expand: \\(3 + 4n - 4 = 4n - 1\\)<br>
+              <strong>Same rule: \\(4n - 1\\)</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="review-box">
+        <strong>Linear sequence</strong><br>
+        A sequence is  <strong>linear</strong> if the difference between terms is constant.
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px;">
+          <div style="border:2px solid #bbf7d0; border-radius:10px; padding:12px;">
+            <div style="font-weight:900; margin-bottom:8px;">Example (linear)</div>
+            <div class="review-example" style="font-size: 24px; margin-top: 0;">3, 7, 11, 15</div>
+            <div style="text-align:center; font-weight:800; color:#166534; margin-top: 6px;">
+              Term-by-term rule: <strong>Add 4</strong>
+            </div>
+          </div>
+
+          <div style="border:2px solid #fecaca; border-radius:10px; padding:12px; background:#fff1f2;">
+            <div style="font-weight:900; color:#9f1239; margin-bottom:6px;">Non-example (not linear)</div>
+            <div class="review-example" style="margin-top:0; font-size: 24px;">
+              2, 4, 8, 16<br>
+              <span style="font-size:16px; font-weight:900; color:#9f1239;">
+                4 − 2 = 2<br>
+                8 − 4 = 4<br>
+                The differences between terms are not the same, so the sequence is <strong>not linear</strong>.
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="apply-task">
+        <h2>Independent Apply Task</h2>
+        <p>Complete all questions on the worksheet showing all working out.</p>
+      </div>
+    </section>
+  `
+}
+
+
+    ];
+
+    /* ============================================================
+      SLIDE NAVIGATION STATE
+    ============================================================ */
+    const maxSlide = slides.length - 1;
+    let currentSlide = 0;
+
+    function buildDropdown() {
+      slideSelect.innerHTML = "";
+      slides.forEach((_, i) => {
+        const opt = document.createElement("option");
+        opt.value = String(i);
+        opt.textContent = `Slide ${i + 1}`;
+        slideSelect.appendChild(opt);
+      });
+    }
+    buildDropdown();
+
+    function updateNavUI() {
+      prevBtn.classList.toggle('disabled', currentSlide === 0);
+      nextBtn.classList.toggle('disabled', currentSlide === maxSlide);
+      pageInfo.textContent = `Slide ${currentSlide + 1} of ${maxSlide + 1}`;
+      slideSelect.value = String(currentSlide);
+    }
+
+    function renderSlide() {
+      const t = slides[currentSlide].timer;
+      if (t) {
+        timerWidget.classList.remove('hidden');
+        setTimerTo(t.min, t.sec);
+      } else {
+        timerWidget.classList.add('hidden');
+        pauseTimer();
+      }
+
+      slideMount.innerHTML = slides[currentSlide].render();
+      if (window.MathJax?.typesetPromise) MathJax.typesetPromise();
+      updateNavUI();
+      resizeCanvas();
+      restoreDrawingForSlide(currentSlide);
+    }
+
+    function changeSlideTo(target) {
+      if (target < 0 || target > maxSlide) return;
+      saveCurrentSlideDrawing();
+      currentSlide = target;
+      renderSlide();
+    }
+
+    prevBtn.addEventListener('click', () => changeSlideTo(currentSlide - 1));
+    nextBtn.addEventListener('click', () => changeSlideTo(currentSlide + 1));
+    slideSelect.addEventListener('change', (e) => changeSlideTo(parseInt(e.target.value, 10) || 0));
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); changeSlideTo(currentSlide - 1); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); changeSlideTo(currentSlide + 1); }
+    });
+
+    /* ============================================================
+      DRAWING SYSTEM
+    ============================================================ */
+    const canvas = document.getElementById('drawCanvas');
+    const contentEl = document.querySelector('.content');
+    const ctx = canvas.getContext('2d');
+
+    const blackPenBtn = document.getElementById('blackPenBtn');
+    const greenPenBtn = document.getElementById('greenPenBtn');
+    const redPenBtn = document.getElementById('redPenBtn');
+    const highlighterBtn = document.getElementById('highlighterBtn');
+    const eraserBtn = document.getElementById('eraserBtn');
+
+    const penSizeBtn = document.getElementById('penSizeBtn');
+    const eraserSizeBtn = document.getElementById('eraserSizeBtn');
+    const clearBtn = document.getElementById('clearBtn');
+
+    let drawingEnabled = false;
+    let isDrawing = false;
+    let currentTool = 'pen';
+    let currentColor = '#1a1a1a';
+
+    const slideDrawings = new Array(slides.length).fill(null);
+
+    const penSizes = [
+      { label: 'Small', value: 2 },
+      { label: 'Medium', value: 4 },
+      { label: 'Large', value: 8 }
+    ];
+    const eraserSizes = [
+      { label: 'Small', value: 10 },
+      { label: 'Medium', value: 20 },
+      { label: 'Large', value: 40 }
+    ];
+    const highlighterSize = 30;
+
+    let penSizeIndex = 1;
+    let eraserSizeIndex = 1;
+
+    function currentPenSize() { return penSizes[penSizeIndex].value; }
+    function currentEraserSize() { return eraserSizes[eraserSizeIndex].value; }
+
+    function updateSizeLabels() {
+      penSizeBtn.textContent = `Pen size: ${penSizes[penSizeIndex].label} ▾`;
+      eraserSizeBtn.textContent = `Eraser size: ${eraserSizes[eraserSizeIndex].label} ▾`;
+    }
+    updateSizeLabels();
+
+    function enableDrawing(enable) {
+      drawingEnabled = enable;
+      canvas.style.pointerEvents = enable ? 'auto' : 'none';
+    }
+
+    function setActiveToolButton(btn) {
+      [blackPenBtn, greenPenBtn, redPenBtn, highlighterBtn, eraserBtn].forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+    }
+
+    blackPenBtn.addEventListener('click', () => {
+      currentTool = 'pen';
+      currentColor = '#1a1a1a';
+      enableDrawing(true);
+      setActiveToolButton(blackPenBtn);
+    });
+
+    greenPenBtn.addEventListener('click', () => {
+      currentTool = 'pen';
+      currentColor = '#27ae60';
+      enableDrawing(true);
+      setActiveToolButton(greenPenBtn);
+    });
+
+    redPenBtn.addEventListener('click', () => {
+      currentTool = 'pen';
+      currentColor = '#e74c3c';
+      enableDrawing(true);
+      setActiveToolButton(redPenBtn);
+    });
+
+    highlighterBtn.addEventListener('click', () => {
+      currentTool = 'highlighter';
+      currentColor = '#ffeb3b';
+      enableDrawing(true);
+      setActiveToolButton(highlighterBtn);
+    });
+
+    eraserBtn.addEventListener('click', () => {
+      currentTool = 'eraser';
+      enableDrawing(true);
+      setActiveToolButton(eraserBtn);
+    });
+
+    penSizeBtn.addEventListener('click', () => {
+      penSizeIndex = (penSizeIndex + 1) % penSizes.length;
+      updateSizeLabels();
+    });
+
+    eraserSizeBtn.addEventListener('click', () => {
+      eraserSizeIndex = (eraserSizeIndex + 1) % eraserSizes.length;
+      updateSizeLabels();
+    });
+
+    clearBtn.addEventListener('click', () => {
+      clearCanvas();
+      slideDrawings[currentSlide] = null;
+    });
+
+    function clearCanvas() { ctx.clearRect(0, 0, canvas.width, canvas.height); }
+
+    function saveCurrentSlideDrawing() {
+      slideDrawings[currentSlide] = canvas.toDataURL('image/png');
+    }
+
+    function restoreDrawingForSlide(index) {
+      ctx.globalCompositeOperation = 'source-over';
+      clearCanvas();
+      const dataUrl = slideDrawings[index];
+      if (!dataUrl) return;
+      const img = new Image();
+      img.onload = () => {
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      };
+      img.src = dataUrl;
+    }
+
+    function resizeCanvas() {
+      const rect = contentEl.getBoundingClientRect();
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+      restoreDrawingForSlide(currentSlide);
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    function startDraw(x, y) {
+      if (!drawingEnabled) return;
+      isDrawing = true;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+    }
+
+    function drawLine(x, y) {
+      if (!isDrawing) return;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      if (currentTool === 'eraser') {
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.lineWidth = currentEraserSize();
+        ctx.globalAlpha = 1.0;
+      } else if (currentTool === 'highlighter') {
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.globalAlpha = 0.3;
+        ctx.strokeStyle = '#ffeb3b';
+        ctx.lineWidth = highlighterSize;
+      } else {
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.globalAlpha = 1.0;
+        ctx.strokeStyle = currentColor;
+        ctx.lineWidth = currentPenSize();
+      }
+      ctx.lineTo(x, y);
+      ctx.stroke();
+    }
+
+    function stopDraw() {
+      if (!isDrawing) return;
+      isDrawing = false;
+      ctx.closePath();
+      saveCurrentSlideDrawing();
+    }
+
+    canvas.addEventListener('mousedown', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      startDraw(e.clientX - rect.left, e.clientY - rect.top);
+    });
+    canvas.addEventListener('mousemove', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      drawLine(e.clientX - rect.left, e.clientY - rect.top);
+    });
+    canvas.addEventListener('mouseup', stopDraw);
+    canvas.addEventListener('mouseleave', stopDraw);
+
+    canvas.addEventListener('touchstart', (e) => {
+      const touch = e.touches[0];
+      const rect = canvas.getBoundingClientRect();
+      startDraw(touch.clientX - rect.left, touch.clientY - rect.top);
+      e.preventDefault();
+    }, { passive: false });
+
+    canvas.addEventListener('touchmove', (e) => {
+      const touch = e.touches[0];
+      const rect = canvas.getBoundingClientRect();
+      drawLine(touch.clientX - rect.left, touch.clientY - rect.top);
+      e.preventDefault();
+    }, { passive: false });
+
+    canvas.addEventListener('touchend', stopDraw);
+    canvas.addEventListener('touchcancel', stopDraw);
+
+    /* ============================================================
+      TIMER SYSTEM
+    ============================================================ */
+    let timerInterval = null;
+    let timerRemainingSeconds = 60;
+    let timerSetSeconds = 60;
+
+    function clamp(num, min, max) { return Math.min(max, Math.max(min, num)); }
+    function pad2(n) { return String(n).padStart(2, '0'); }
+
+    function renderTimer() {
+      const m = Math.floor(timerRemainingSeconds / 60);
+      const s = timerRemainingSeconds % 60;
+      timerDisplay.textContent = `${pad2(m)}:${pad2(s)}`;
+    }
+
+    function readInputsAsSeconds() {
+      const min = clamp(parseInt(timerMinInput.value, 10) || 0, 0, 999);
+      const sec = clamp(parseInt(timerSecInput.value, 10) || 0, 0, 59);
+      timerMinInput.value = String(min);
+      timerSecInput.value = String(sec);
+      return (min * 60) + sec;
+    }
+
+    function stopTimerInterval() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function startTimer() {
+      const inputSeconds = readInputsAsSeconds();
+      const shouldUseInputs =
+        timerRemainingSeconds === 0 ||
+        timerRemainingSeconds === timerSetSeconds;
+
+      if (shouldUseInputs) {
+        timerSetSeconds = inputSeconds || 0;
+        timerRemainingSeconds = timerSetSeconds;
+      }
+
+      stopTimerInterval();
+      timerInterval = setInterval(() => {
+        if (timerRemainingSeconds > 0) {
+          timerRemainingSeconds -= 1;
+          renderTimer();
+        } else {
+          stopTimerInterval();
+        }
+      }, 1000);
+
+      renderTimer();
+    }
+
+    function pauseTimer() { stopTimerInterval(); }
+
+    function resetTimer() {
+      stopTimerInterval();
+      timerRemainingSeconds = timerSetSeconds;
+      timerMinInput.value = String(Math.floor(timerSetSeconds / 60));
+      timerSecInput.value = String(timerSetSeconds % 60);
+      renderTimer();
+    }
+
+    function setTimerTo(min, sec) {
+      stopTimerInterval();
+      min = clamp(parseInt(min, 10) || 0, 0, 999);
+      sec = clamp(parseInt(sec, 10) || 0, 0, 59);
+
+      timerMinInput.value = String(min);
+      timerSecInput.value = String(sec);
+
+      timerSetSeconds = (min * 60) + sec;
+      timerRemainingSeconds = timerSetSeconds;
+      renderTimer();
+    }
+
+    timerStartBtn.addEventListener('click', startTimer);
+    timerPauseBtn.addEventListener('click', pauseTimer);
+    timerResetBtn.addEventListener('click', resetTimer);
+
+    function onInputsChanged() {
+      const secs = readInputsAsSeconds();
+      timerSetSeconds = secs;
+      if (!timerInterval) {
+        timerRemainingSeconds = timerSetSeconds;
+        renderTimer();
+      }
+    }
+    timerMinInput.addEventListener('input', onInputsChanged);
+    timerSecInput.addEventListener('change', onInputsChanged);
+    timerSecInput.addEventListener('input', onInputsChanged);
+    timerMinInput.addEventListener('change', onInputsChanged);
+
+    renderTimer();
+
+    /* ============================================================
+      DRAGGABLE TIMER
+    ============================================================ */
+    const TIMER_POS_KEY = 'timerWidgetPosition_v3';
+
+    function loadTimerPosition() {
+      try {
+        const raw = localStorage.getItem(TIMER_POS_KEY);
+        if (!raw) return;
+        const pos = JSON.parse(raw);
+        if (typeof pos?.left !== 'number' || typeof pos?.top !== 'number') return;
+        timerWidget.style.left = `${pos.left}px`;
+        timerWidget.style.top = `${pos.top}px`;
+      } catch {}
+    }
+
+    function saveTimerPosition(left, top) {
+      localStorage.setItem(TIMER_POS_KEY, JSON.stringify({ left, top }));
+    }
+
+    function makeDraggableAbsolute(el, onSave) {
+      let dragging = false;
+      let offsetX = 0;
+      let offsetY = 0;
+
+      el.addEventListener('mousedown', (e) => {
+        const tag = e.target.tagName.toLowerCase();
+        if (tag === 'input' || tag === 'button') return;
+
+        dragging = true;
+        const rect = el.getBoundingClientRect();
+        offsetX = e.clientX - rect.left;
+        offsetY = e.clientY - rect.top;
+        e.preventDefault();
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!dragging) return;
+        const parentRect = contentEl.getBoundingClientRect();
+
+        let left = e.clientX - parentRect.left - offsetX;
+        let top = e.clientY - parentRect.top - offsetY;
+
+        left = clamp(left, 0, parentRect.width - el.offsetWidth);
+        top = clamp(top, 0, parentRect.height - el.offsetHeight);
+
+        el.style.left = `${left}px`;
+        el.style.top = `${top}px`;
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (!dragging) return;
+        dragging = false;
+        const left = parseFloat(el.style.left) || 0;
+        const top = parseFloat(el.style.top) || 0;
+        if (onSave) onSave(left, top);
+      });
+    }
+
+    loadTimerPosition();
+    makeDraggableAbsolute(timerWidget, saveTimerPosition);
+
+    /* ============================================================
+      FULLSCREEN
+    ============================================================ */
+    const fullscreenBtn = document.getElementById('fullscreenBtn');
+    fullscreenBtn.addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen();
+      } else {
+        document.exitFullscreen();
+      }
+    });
+
+    /* ============================================================
+      INIT
+    ============================================================ */
+    renderSlide();
+  </script>
+</body>
+</html>
